@@ -1,0 +1,429 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RecipeVerse | Find a Recipe</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --bg-dark: #120404;
+            --logo-orange: #ff8c42;
+            --pure-white: #ffffff;
+            --glass-bg: rgba(18, 4, 4, 0.75); 
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --modal-bg: rgba(18, 4, 4, 0.98);
+        }
+
+        body, html {
+            margin: 0;
+            padding: 0;
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--bg-dark);
+            color: var(--pure-white);
+            overflow-x: hidden;
+            scroll-behavior: smooth;
+        }
+
+        .hero-section {
+            position: relative;
+            height: 100vh;
+            width: 100%;
+            background: linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.5)), 
+                        url('https://images.unsplash.com/photo-1504674900247-0877df9cc836?q=80&w=2070') no-repeat center center;
+            background-size: cover;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .navbar {
+            background: var(--glass-bg);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--glass-border);
+            padding: 10px 50px;
+            z-index: 100;
+        }
+
+        .logo-container {
+            width: 45px; height: 45px;
+            background-color: var(--pure-white);
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            overflow: hidden;
+            border: 2px solid var(--logo-orange);
+            margin-right: 12px;
+        }
+
+        .logo-container img { height: 100%; width: 100%; object-fit: cover; }
+
+        .nav-link-custom {
+            color: var(--pure-white);
+            text-decoration: none;
+            font-weight: 600;
+            transition: 0.3s;
+            display: flex;
+            align-items: center;
+            font-size: 0.95rem;
+        }
+
+        .nav-link-custom:hover {
+            color: var(--logo-orange);
+        }
+
+        .reference-search-bar {
+            background: rgba(18, 4, 4, 0.6);
+            backdrop-filter: blur(15px);
+            border: 1px solid var(--glass-border);
+            border-radius: 50px;
+            padding: 12px 30px;
+            color: var(--pure-white);
+            width: 100%;
+            max-width: 650px;
+            font-size: 1.1rem;
+            outline: none;
+            transition: 0.3s;
+            text-align: left;
+        }
+
+        .reference-search-bar::placeholder {
+            color: rgba(255,255,255,0.4);
+        }
+
+        .filter-bar {
+            background: var(--pure-white);
+            padding: 20px 0;
+            border-bottom: 1px solid #eee;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+        }
+
+        .results-section {
+            background-color: var(--pure-white);
+            padding: 40px 0 80px 0;
+            color: var(--bg-dark);
+            min-height: 100vh;
+        }
+
+        .food-card {
+            background: #ffffff;
+            border: 1px solid #371717;
+            border-radius: 15px;
+            overflow: hidden;
+            transition: 0.4s;
+            height: 100%;
+            cursor: pointer;
+            position: relative;
+            box-shadow: 0 10px 30px rgba(8, 8, 8, 0.05);
+        }
+
+        .food-card:hover { 
+            transform: translateY(-8px); 
+            border-color: var(--logo-orange);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.1);
+        }
+
+        .country-badge {
+            position: absolute;
+            top: 12px; left: 12px;
+            background: var(--logo-orange);
+            color: #000;
+            font-size: 0.7rem;
+            font-weight: 800;
+            padding: 2px 8px;
+            border-radius: 4px;
+            z-index: 5;
+        }
+
+        .card-img-container { height: 180px; overflow: hidden; }
+        .card-img-container img { width: 100%; height: 100%; object-fit: cover; transition: 0.5s; }
+        
+        .card-body h6 { color: var(--bg-dark) !important; font-weight: bold; }
+        .card-body p { color: #666 !important; }
+
+        .ing-box {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 8px 18px;
+            border-radius: 10px;
+            margin: 6px;
+            display: inline-block;
+            font-size: 0.95rem;
+            color: white;
+        }
+
+        #recipeDetailModal {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: var(--modal-bg);
+            backdrop-filter: blur(15px);
+            z-index: 2000;
+            display: none;
+            overflow-y: auto;
+            padding: 30px 15px;
+        }
+
+        .modal-inner {
+            max-width: 850px;
+            margin: auto;
+            background: #1a1a1a;
+            border-radius: 25px;
+            overflow: hidden;
+            border: 1px solid var(--glass-border);
+        }
+
+        .scroll-down {
+            position: absolute; bottom: 30px; left: 50%;
+            transform: translateX(-50%); color: white;
+            font-size: 2rem; animation: bounce 2s infinite;
+            cursor: pointer; z-index: 10;
+        }
+
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% {transform: translateX(-50%) translateY(0);}
+            40% {transform: translateX(-50%) translateY(-10px);}
+            60% {transform: translateX(-50%) translateY(-5px);}
+        }
+
+        .filter-label {
+            font-size: 0.8rem; font-weight: 700; color: var(--bg-dark);
+            margin-bottom: 5px; display: block; text-transform: uppercase;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="hero-section">
+        <nav class="navbar d-flex justify-content-between align-items-center">
+            <div class="d-flex align-items-center gap-4">
+                <div class="d-flex align-items-center">
+                    <div class="logo-container">
+                        <img src="{% static 'images/hero.png' %}" alt="Logo">
+                    </div>
+                    <span class="brand-name text-white fw-bold fs-4">Recipe<span style="color:var(--logo-orange)">Verse</span></span>
+                </div>
+                
+                <a href="{% url 'meal_plan' %}" class="nav-link-custom">
+                    <i class="fa-solid fa-calendar-alt me-2"></i> Meal Plan
+                </a>
+                
+                <a href="{% url 'cookbook' %}" class="nav-link-custom">
+                    <i class="fa-solid fa-book-open me-2"></i> Cookbook
+                </a>
+
+                <a href="{% url 'cook_world' %}" class="nav-link-custom">
+                    <i class="fa-solid fa-earth-americas me-2"></i> Cook World
+                </a>
+                
+                <a href="{% url 'ai_generator' %}" class="nav-link-custom" style="color: #ff8c42;">
+                    <i class="fa-solid fa-magic me-2"></i> AI Generator
+                </a>
+            </div>
+            
+            <div>
+                <form action="{% url 'logout' %}" method="post" style="display: inline;">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-sm btn-outline-warning rounded-pill px-4 fw-bold">
+                        <i class="fa-solid fa-right-from-bracket me-2"></i>Logout
+                    </button>
+                </form>
+            </div>
+        </nav>
+
+        <div class="container text-center d-flex flex-column justify-content-center align-items-center h-100" style="position:relative; z-index:10;">
+            <h1 class="text-white fw-bold mb-4" style="font-size: clamp(3rem, 10vw, 5rem);">Find a Recipe</h1>
+            <input type="text" id="recipeSearch" class="reference-search-bar" placeholder="What do you want to cook today?" value="{{ query|default:'' }}">
+        </div>
+        
+        <div class="scroll-down" onclick="document.getElementById('filter-anchor').scrollIntoView();">
+            <i class="fa-solid fa-chevron-down"></i>
+        </div>
+    </div>
+
+    <div id="filter-anchor" class="filter-bar">
+        <div class="container">
+            <div class="row g-3 align-items-end">
+                <div class="col-lg-3">
+                    <h3 class="fw-bold mb-0" style="color: var(--bg-dark);">Food World</h3>
+                    <p class="text-muted small mb-0">Browse all available recipes</p>
+                </div>
+                <div class="col-lg-3">
+                    <label class="filter-label">All Country</label>
+                    <select id="countryFilter" class="form-select rounded-pill border-secondary">
+                        <option value="All">Global Cuisine</option>
+                        {% for country in countries %}
+                        <option value="{{ country }}" {% if selected_country == country %}selected{% endif %}>{{ country }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-lg-3">
+                    <label class="filter-label">Time Limit</label>
+                    <select id="timeFilter" class="form-select rounded-pill border-secondary">
+                        <option value="">Any Duration</option>
+                        <option value="15" {% if selected_time == "15" %}selected{% endif %}>Under 15 mins</option>
+                        <option value="30" {% if selected_time == "30" %}selected{% endif %}>Under 30 mins</option>
+                        <option value="60" {% if selected_time == "60" %}selected{% endif %}>Under 1 hour</option>
+                        <option value="61" {% if selected_time == "61" %}selected{% endif %}>More than 1 hour</option>
+                    </select>
+                </div>
+                <div class="col-lg-3">
+                    <label class="filter-label">Dietary Preference</label>
+                    <select id="dietFilter" class="form-select rounded-pill border-secondary">
+                        <option value="Both" {% if selected_diet == 'Both' or not selected_diet %}selected{% endif %}>Both (Veg & Non-Veg)</option>
+                        <option value="Veg" {% if selected_diet == 'Veg' %}selected{% endif %}>Vegetarian</option>
+                        <option value="Non-Veg" {% if selected_diet == 'Non-Veg' %}selected{% endif %}>Non-Vegetarian</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <section id="results" class="results-section">
+        <div class="container">
+            <div class="row g-4">
+                {% for recipe in recipes %}
+                <div class="col-lg-3 col-md-4 col-sm-6">
+                    <div class="food-card" onclick="showDetails('{{ recipe.title|escapejs }}', '{{ recipe.image_url|escapejs }}', '{{ recipe.country|escapejs }}', '{{ recipe.cooking_time }}', '{{ recipe.diet_type|escapejs }}', '{{ recipe.ingredients|escapejs }}', '{{ recipe.instructions|escapejs }}')">
+                        <div class="country-badge">{{ recipe.country|slice:":2"|upper }}</div>
+                        <div class="card-img-container">
+                            <img src="{{ recipe.image_url }}" alt="{{ recipe.title }}" onerror="this.src='https://via.placeholder.com/400x250?text=Food'">
+                        </div>
+                        <div class="card-body p-3">
+                            <h6 class="mb-1">{{ recipe.title }}</h6>
+                            <p class="mb-0" style="font-size: 0.8rem;">{{ recipe.country }} | {{ recipe.cooking_time }} mins</p>
+                        </div>
+                    </div>
+                </div>
+                {% empty %}
+                <div class="col-12 text-center py-5">
+                    <p class="text-muted fs-5">No recipes found matching your criteria.</p>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </section>
+
+    <div id="recipeDetailModal">
+        <div class="modal-inner shadow-lg">
+            <div class="position-relative">
+                <img id="detImg" src="" style="width: 100%; height: 350px; object-fit: cover;">
+                <button onclick="closeModal()" class="btn btn-dark position-absolute top-0 end-0 m-3 rounded-circle" style="opacity:0.8"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="p-4 p-md-5">
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                    <h2 id="detTitle" class="fw-bold mb-0" style="color: white;"></h2>
+                    <button class="btn btn-warning fw-bold rounded-pill px-4" onclick="saveToCookbook()">
+                        <i class="fas fa-bookmark me-2"></i>Add to Cookbook
+                    </button>
+                </div>
+                <div class="d-flex gap-4 mb-4 text-white-50 small border-bottom border-secondary pb-3">
+                    <span><i class="fas fa-clock text-warning"></i> <span id="detTime"></span> mins</span>
+                    <span><i class="fas fa-globe text-primary"></i> <span id="detCountry"></span></span>
+                    <span id="detDietBox" style="font-weight: 700; text-transform: uppercase;">
+                        <i id="detDietIcon" class="fas fa-leaf"></i> <span id="detDiet"></span>
+                    </span>
+                </div>
+                <h5 class="fw-bold mb-3" style="color: white;">Ingredients</h5>
+                <div id="detIngs" class="mb-4 d-flex flex-wrap"></div>
+                
+                <h5 class="fw-bold mb-3" style="color: white;">Instructions</h5>
+                <p id="detInst" class="lh-lg text-white-50" style="white-space: pre-line;"></p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const searchInput = document.getElementById('recipeSearch');
+        const countryFilter = document.getElementById('countryFilter');
+        const timeFilter = document.getElementById('timeFilter');
+        const dietFilter = document.getElementById('dietFilter');
+
+        function applyFilters() {
+            const q = searchInput.value;
+            const country = countryFilter.value;
+            const time = timeFilter.value;
+            const diet = dietFilter.value;
+            window.location.href = `/search/?q=${q}&country=${country}&time=${time}&diet=${diet}`;
+        }
+
+        searchInput.addEventListener('keypress', (e) => { if (e.key === 'Enter') applyFilters(); });
+        countryFilter.addEventListener('change', applyFilters);
+        timeFilter.addEventListener('change', applyFilters);
+        dietFilter.addEventListener('change', applyFilters);
+
+        function showDetails(title, img, country, time, diet, ingredients, instructions) {
+            document.getElementById('detTitle').innerText = title;
+            document.getElementById('detImg').src = img;
+            document.getElementById('detCountry').innerText = country;
+            document.getElementById('detTime').innerText = time;
+            document.getElementById('detInst').innerText = instructions;
+
+            const dietEl = document.getElementById('detDiet');
+            const dietBox = document.getElementById('detDietBox');
+            const dietIcon = document.getElementById('detDietIcon');
+            dietEl.innerText = diet;
+            if (diet === 'Veg') {
+                dietBox.style.color = '#28a745';
+                dietIcon.className = "fas fa-leaf";
+            } else {
+                dietBox.style.color = '#dc3545';
+                dietIcon.className = "fas fa-drumstick-bite";
+            }
+
+            let ingHtml = '';
+            if (ingredients) {
+                const ingArray = ingredients.split(/[ ,]+/);
+                ingArray.forEach(i => {
+                    if(i.trim()) ingHtml += `<span class="ing-box">${i.trim()}</span>`;
+                });
+            }
+            document.getElementById('detIngs').innerHTML = ingHtml;
+
+            document.getElementById('recipeDetailModal').style.display = 'block';
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeModal() {
+            document.getElementById('recipeDetailModal').style.display = 'none';
+            document.body.style.overflow = 'auto';
+        }
+
+        function saveToCookbook() {
+            const title = document.getElementById('detTitle').innerText;
+            const ings = Array.from(document.querySelectorAll('.ing-box')).map(el => el.innerText).join(', ');
+            const inst = document.getElementById('detInst').innerText;
+
+            const form = document.createElement('form');
+            form.method = 'POST';
+            form.action = "{% url 'add_private_recipe' %}";
+
+            const csrf = document.createElement('input');
+            csrf.type = 'hidden';
+            csrf.name = 'csrfmiddlewaretoken';
+            csrf.value = '{{ csrf_token }}';
+
+            const tInput = document.createElement('input');
+            tInput.type = 'hidden'; tInput.name = 'title'; tInput.value = title;
+            
+            const iInput = document.createElement('input');
+            iInput.type = 'hidden'; iInput.name = 'ingredients'; iInput.value = ings;
+
+            const mInput = document.createElement('input');
+            mInput.type = 'hidden'; mInput.name = 'instructions'; mInput.value = inst;
+
+            form.appendChild(csrf);
+            form.appendChild(tInput);
+            form.appendChild(iInput);
+            form.appendChild(mInput);
+            document.body.appendChild(form);
+            form.submit();
+        }
+
+        window.onclick = function(event) {
+            if (event.target == document.getElementById('recipeDetailModal')) closeModal();
+        }
+    </script>
+</body>
+</html>

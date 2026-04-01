@@ -1,0 +1,381 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CookWorld | Premium Social Feed</title>
+    
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --primary-orange: #ff8c42;
+            --surface-black: #080808;
+            --card-bg: rgba(15, 15, 15, 0.9);
+            --glass: rgba(255, 255, 255, 0.05);
+            --border-white: rgba(255, 255, 255, 0.15);
+            --nav-height: 75px;
+            --sidebar-width: 290px;
+            --text-main: #ffffff;
+            --text-secondary: #e0e0e0;
+            --text-muted-light: #b0b0b0;
+        }
+
+        body {
+            background: 
+                linear-gradient(rgba(0, 0, 0, 0.85), rgba(0, 0, 0, 0.85)),
+                url('https://images.unsplash.com/photo-1550989460-0adf9ea622e2?q=80&w=1974') no-repeat center center fixed;
+            background-size: cover;
+            color: var(--text-secondary);
+            font-family: 'Outfit', sans-serif;
+            margin: 0;
+            overflow-x: hidden;
+            padding-top: var(--nav-height);
+        }
+
+        /* --- TOP NAVIGATION --- */
+        .top-nav {
+            height: var(--nav-height);
+            background: rgba(8, 8, 8, 0.9);
+            backdrop-filter: blur(25px);
+            border-bottom: 1px solid var(--border-white);
+            position: fixed; top: 0; width: 100%;
+            z-index: 1050; padding: 0 40px;
+            display: flex; align-items: center;
+        }
+
+        .nav-content-wrapper {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            width: 100%;
+        }
+
+        .logo-box { display: flex; align-items: center; gap: 12px; text-decoration: none; color: white; transition: 0.3s; }
+        .logo-circle { width: 38px; height: 38px; background: white; border-radius: 50%; border: 2px solid var(--primary-orange); overflow: hidden; }
+        .brand-name { font-size: 1.4rem; font-weight: 700; color: #ffffff; }
+
+        .center-branding {
+            position: absolute; left: 50%; transform: translateX(-50%);
+            display: flex; align-items: center; gap: 15px;
+        }
+        .cook-world-badge {
+            font-family: 'Playfair Display', serif; font-size: 1.8rem; font-weight: 700;
+            letter-spacing: 1px; color: #ffffff; border-left: 3px solid var(--primary-orange);
+            padding-left: 15px;
+        }
+        .cook-world-badge span { color: var(--primary-orange); }
+
+        /* --- SIDEBAR RAIL --- */
+        .side-rail {
+            position: fixed; top: var(--nav-height); left: 0;
+            width: var(--sidebar-width); height: calc(100vh - var(--nav-height));
+            background: rgba(12, 12, 12, 0.8);
+            backdrop-filter: blur(15px);
+            border-right: 1px solid var(--border-white);
+            padding: 30px 20px; z-index: 1000;
+        }
+
+        .search-container {
+            background: rgba(255,255,255,0.1); border: 1px solid var(--border-white);
+            border-radius: 14px; padding: 12px 18px;
+            display: flex; align-items: center; margin-bottom: 35px;
+        }
+        .search-container input { background: none; border: none; color: white; margin-left: 12px; outline: none; width: 100%; font-size: 0.9rem; }
+
+        .nav-label { font-size: 0.75rem; color: var(--primary-orange); text-transform: uppercase; font-weight: 800; letter-spacing: 2px; margin-bottom: 15px; display: block; padding-left: 10px; }
+
+        .menu-link {
+            display: flex; align-items: center; color: #ffffff;
+            text-decoration: none; padding: 14px 20px; border-radius: 18px;
+            margin-bottom: 10px; transition: 0.3s;
+        }
+        .menu-link:hover, .menu-link.active { background: var(--primary-orange); color: #000000; font-weight: 600; }
+
+        /* --- FEED CARDS --- */
+        .feed-wrapper { margin-left: var(--sidebar-width); padding: 40px 20px; }
+
+        .post-card {
+            background: var(--card-bg); border-radius: 35px; 
+            border: 1px solid var(--border-white);
+            margin: 0 auto 50px; max-width: 600px; overflow: hidden;
+            box-shadow: 0 25px 50px -12px rgba(0,0,0,0.8);
+        }
+
+        .post-header { padding: 22px; border-bottom: 1px solid var(--border-white); }
+        .user-avatar {
+            width: 44px; height: 44px; background: var(--primary-orange);
+            border-radius: 14px; display: flex; align-items: center; justify-content: center;
+            color: #000000; font-weight: 800;
+        }
+        
+        .username-text { color: #ffffff; font-weight: 700; font-size: 1rem; margin-bottom: 0; }
+        .time-text { color: #a0a0a0; font-size: 0.8rem; }
+
+        .post-media-container { position: relative; width: 100%; min-height: 450px; background: #000; overflow: hidden; }
+        .post-img { width: 100%; height: 100%; object-fit: cover; }
+
+        .post-footer { padding: 30px; }
+        .post-title { font-family: 'Playfair Display', serif; font-size: 1.8rem; color: var(--primary-orange); margin-bottom: 12px; }
+        .post-about-text { color: #e0e0e0; line-height: 1.8; font-size: 1rem; }
+
+        .action-icon { cursor: pointer; transition: 0.2s; color: #ffffff; }
+        .badge-glass {
+            background: rgba(255, 140, 66, 0.1); 
+            border: 1px solid var(--primary-orange);
+            color: var(--primary-orange);
+            padding: 6px 14px; border-radius: 10px; font-size: 0.8rem; font-weight: 600;
+        }
+
+        .btn-logout { border: 2px solid var(--primary-orange); color: var(--primary-orange); padding: 8px 24px; border-radius: 50px; font-weight: 700; text-decoration: none; transition: 0.3s; }
+        .btn-logout:hover { background: var(--primary-orange); color: black; }
+
+        /* --- MODAL STYLING --- */
+        .modal-content { background: rgba(15, 15, 15, 0.98); backdrop-filter: blur(30px); border: 1px solid var(--border-white); border-radius: 35px; color: #fff; }
+        .instruction-step { 
+            background: rgba(255,255,255,0.04); 
+            padding: 20px; 
+            border-radius: 18px; 
+            margin-bottom: 15px; 
+            border-left: 4px solid var(--primary-orange); 
+            display: flex;
+            align-items: flex-start;
+        }
+        .step-number {
+            background: var(--primary-orange);
+            color: #000;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 0.85rem;
+            margin-right: 15px;
+            flex-shrink: 0;
+        }
+
+        /* --- COMMENT STYLING --- */
+        .comment-item { background: rgba(255,255,255,0.03); border-radius: 15px; padding: 12px; margin-bottom: 10px; border: 1px solid rgba(255,255,255,0.05); }
+        .comment-user { color: var(--primary-orange); font-weight: 700; font-size: 0.85rem; }
+        .comment-text { color: #e0e0e0; font-size: 0.85rem; margin-top: 2px; }
+        .comment-field { background: rgba(255,255,255,0.05); border: 1px solid var(--border-white); color: white; border-radius: 12px; padding: 10px 15px; width: 100%; }
+        .comment-field:focus { border-color: var(--primary-orange); outline: none; background: rgba(255,255,255,0.08); }
+    </style>
+</head>
+<body>
+
+    <nav class="top-nav shadow">
+        <div class="nav-content-wrapper">
+            <a href="{% url 'home' %}" class="logo-box">
+                <div class="logo-circle">
+                    <img src="{% static 'images/hero.png' %}" style="width:100%; height:100%; object-fit: cover;">
+                </div>
+                <span class="brand-name">RecipeVerse</span>
+            </a>
+
+            <div class="center-branding">
+                <div class="cook-world-badge">Cook <span>World</span></div>
+            </div>
+
+            <form action="{% url 'logout' %}" method="post" class="m-0">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-logout bg-transparent">Logout</button>
+            </form>
+        </div>
+    </nav>
+
+    <div class="side-rail">
+        <form action="{% url 'search_users' %}" method="GET" class="search-container">
+            <i class="fas fa-search"></i>
+            <input type="text" name="username" placeholder="Search authors..." value="{{ query|default:'' }}">
+        </form>
+
+        <span class="nav-label">Feed Discovery</span>
+        <a href="{% url 'recipe_search' %}" class="menu-link">
+            <i class="fas fa-home me-3"></i> Home
+        </a>
+        <a href="{% url 'cook_world' %}" class="menu-link {% if active_tab == 'explore' %}active{% endif %}">
+            <i class="fas fa-compass me-3"></i> World Explore
+        </a>
+        <a href="{% url 'my_world_posts' %}" class="menu-link {% if active_tab == 'my_world' %}active{% endif %}">
+            <i class="fas fa-meteor me-3"></i> My World
+        </a>
+        <a href="{% url 'ai_generator' %}" class="menu-link" style="color: #ff8c42;">
+            <i class="fas fa-magic me-3"></i> AI Generator
+        </a>
+
+        <span class="nav-label mt-4">Library</span>
+        <a href="{% url 'cookbook' %}" class="menu-link">
+            <i class="fas fa-feather me-3"></i> Private Book
+        </a>
+
+        <div class="mt-5 p-4 rounded-4" style="background: rgba(255,140,66,0.15); border: 1px dashed var(--primary-orange);">
+            <h6 class="fw-bold mb-2" style="color: #ffffff;">Culinary Studio</h6>
+            <p class="small mb-3" style="color: #d0d0d0;">Share your taste with the world.</p>
+            <a href="{% url 'create_recipe' %}" class="btn btn-warning w-100 btn-sm rounded-pill fw-bold py-2 shadow-lg">
+                <i class="fas fa-plus me-2"></i>Create Post
+            </a>
+        </div>
+    </div>
+
+    <div class="feed-wrapper">
+        <div class="container-fluid">
+            {% if authors %}
+            <div class="row mb-5 justify-content-center">
+                <div class="col-md-8">
+                    <h5 class="nav-label">Creators matching "{{ query }}"</h5>
+                    {% for author in authors %}
+                    <div class="d-flex align-items-center p-3 mb-3 rounded-4 post-card" style="background: rgba(30, 30, 30, 0.95);">
+                        <div class="user-avatar me-3">{{ author.username|slice:":1"|upper }}</div>
+                        <span class="fw-bold text-white fs-5 flex-grow-1">{{ author.username }}</span>
+                        <a href="{% url 'public_profile' author.username %}" class="btn btn-warning btn-sm rounded-pill px-4 fw-bold">
+                            View Profile
+                        </a>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+
+            <div class="row">
+                <div class="col-12">
+                    {% for post in public_posts %}
+                    <article class="post-card">
+                        <div class="post-header d-flex align-items-center">
+                            <div class="user-avatar me-3">{{ post.user.username|slice:":1"|upper }}</div>
+                            <div>
+                                <h6 class="username-text">{{ post.user.username }}</h6>
+                                <span class="time-text"><i class="far fa-clock me-1"></i>{{ post.created_at|timesince }} ago</span>
+                            </div>
+                            <div class="ms-auto dropdown">
+                                <button class="btn btn-link text-white" data-bs-toggle="dropdown"><i class="fas fa-ellipsis-h"></i></button>
+                                <ul class="dropdown-menu dropdown-menu-dark dropdown-menu-end rounded-4 shadow-lg">
+                                    {% if post.user == request.user %}
+                                    <li><a class="dropdown-item text-danger fw-bold" href="{% url 'delete_public_post' post.id %}" onclick="return confirm('Remove post?')">Unshare</a></li>
+                                    {% endif %}
+                                    <li><a class="dropdown-item" href="{% url 'public_profile' post.user.username %}">Visit Profile</a></li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <div class="post-media-container" data-bs-toggle="modal" data-bs-target="#recipeModal{{ post.id }}">
+                            {% if post.image %}<img src="{{ post.image.url }}" class="post-img" alt="{{ post.title }}">{% endif %}
+                        </div>
+
+                        <div class="post-footer">
+                            <div class="d-flex justify-content-between align-items-center mb-4">
+                                <div class="d-flex gap-4 mb-4 fs-3 align-items-center">
+                                    <div class="d-flex align-items-center gap-2">
+                                        <i class="{% if request.user in post.likes.all %}fas{% else %}far{% endif %} fa-heart action-icon" 
+                                           style="color: {% if request.user in post.likes.all %}#ff3b3b{% else %}#ffffff{% endif %};"
+                                           onclick="handleLike(this, '{{ post.id }}')"></i>
+                                        <span class="fs-6 fw-bold" style="color: var(--primary-orange);" id="like-count-{{ post.id }}">{{ post.total_likes }}</span>
+                                    </div>
+                                    <i class="far fa-comment-dots action-icon" data-bs-toggle="modal" data-bs-target="#commentModal{{ post.id }}"></i>
+                                </div>
+                                <button class="btn btn-warning btn-sm rounded-pill px-4 fw-bold shadow-sm" data-bs-toggle="modal" data-bs-target="#recipeModal{{ post.id }}">Full Details</button>
+                            </div>
+                            <h2 class="post-title">{{ post.title }}</h2>
+                            <p class="post-about-text">{{ post.about|truncatewords:25 }}</p>
+                        </div>
+                    </article>
+
+                    <div class="modal fade" id="recipeModal{{ post.id }}" tabindex="-1" aria-hidden="true">
+                        <div class="modal-dialog modal-xl modal-dialog-centered">
+                            <div class="modal-content shadow-lg">
+                                <div class="modal-header border-0 pb-0 pt-4 px-4">
+                                    <h3 class="modal-title fw-bold text-warning">{{ post.title }}</h3>
+                                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                                </div>
+                                <div class="modal-body p-4">
+                                    <div class="row g-4">
+                                        <div class="col-lg-7">
+                                            {% if post.video %}
+                                                <video controls class="w-100 rounded-4 shadow mb-4"><source src="{{ post.video.url }}" type="video/mp4"></video>
+                                            {% elif post.image %}
+                                                <img src="{{ post.image.url }}" class="w-100 rounded-4 shadow mb-4">
+                                            {% endif %}
+                                            <h5 class="text-warning mb-3"><i class="fas fa-quote-left me-2"></i>Story Behind the Dish</h5>
+                                            <p class="post-about-text" style="white-space: pre-wrap;">{{ post.about|safe }}</p>
+                                        </div>
+                                        <div class="col-lg-5">
+                                            <h6 class="nav-label mb-3">Ingredients</h6>
+                                            <div class="d-flex flex-wrap gap-2 mb-4">
+                                                {% for tag in post.ingredients.split %}
+                                                    {% if tag %}<span class="badge-glass">#{{ tag|cut:","|cut:"|"|cut:" " }}</span>{% endif %}
+                                                {% endfor %}
+                                            </div>
+                                            <h6 class="nav-label mb-3">Instructions</h6>
+                                            <div style="max-height: 450px; overflow-y: auto; padding-right: 10px;">
+                                                {% for step in post.instructions.split %}
+                                                    {% if step and step != "|" and step != "," %}
+                                                        <div class="instruction-step">
+                                                            <div class="step-number">{{ forloop.counter }}</div>
+                                                            <div class="step-text small text-white-50">{{ step|safe }}</div>
+                                                        </div>
+                                                    {% endif %}
+                                                {% endfor %}
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="modal fade" id="commentModal{{ post.id }}" tabindex="-1" aria-hidden="true">
+                        <div class="modal-dialog modal-dialog-centered">
+                            <div class="modal-content shadow-lg">
+                                <div class="modal-header border-0 px-4 pt-4">
+                                    <h5 class="modal-title fw-bold text-warning"><i class="fas fa-comments me-2"></i>Comments</h5>
+                                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                                </div>
+                                <div class="modal-body p-4">
+                                    <div style="max-height: 400px; overflow-y: auto; margin-bottom: 25px;">
+                                        {% for comment in post.comments.all %}
+                                            <div class="comment-item">
+                                                <span class="comment-user">@{{ comment.user.username }}</span>
+                                                <p class="comment-text mb-0">{{ comment.content }}</p>
+                                            </div>
+                                        {% empty %}
+                                            <p class="text-muted text-center py-4">No comments yet. Start the conversation!</p>
+                                        {% endfor %}
+                                    </div>
+                                    <form action="{% url 'add_comment' post.id %}" method="POST">
+                                        {% csrf_token %}
+                                        <div class="d-flex gap-2">
+                                            <input type="text" name="content" class="comment-field" placeholder="Write a comment..." required>
+                                            <button type="submit" class="btn btn-warning rounded-pill px-4 fw-bold">Post</button>
+                                        </div>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        async function handleLike(el, postId) {
+            try {
+                el.style.transform = 'scale(1.4)';
+                const response = await fetch(`/like/${postId}/`, { headers: { 'X-Requested-With': 'XMLHttpRequest' } });
+                const data = await response.json();
+                if (data.liked) { el.classList.replace('far', 'fas'); el.style.color = '#ff3b3b'; }
+                else { el.classList.replace('fas', 'far'); el.style.color = '#ffffff'; }
+                document.getElementById(`like-count-${postId}`).innerText = data.count;
+                setTimeout(() => el.style.transform = 'scale(1)', 200);
+            } catch (error) { console.error('Error:', error); }
+        }
+    </script>
+</body>
+</html>

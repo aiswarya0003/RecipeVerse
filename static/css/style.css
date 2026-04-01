@@ -1,0 +1,540 @@
+/* =========================================
+   1. RESET & BASE STYLES
+   ========================================= */
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: 'Poppins', 'Segoe UI', system-ui, -apple-system, sans-serif;
+    color: #fff;
+    background: #120404;
+    line-height: 1.6;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+}
+
+/* =========================================
+   2. HERO SECTION
+   ========================================= */
+.hero-section {
+    min-height: 100vh;
+    background: radial-gradient(circle at center, #7a0f1a 0%, #3b0a0a 50%, #120404 100%);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 2rem;
+}
+
+.hero-image-center {
+    width: 450px;
+    max-width: 90%;
+    filter: drop-shadow(0 20px 50px rgba(0,0,0,0.9));
+    animation: logoZoom 1.2s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    will-change: transform, opacity;
+}
+
+.tagline {
+    margin-top: 1.5rem;
+    font-size: 1.5rem;
+    font-weight: 300;
+    letter-spacing: 1px;
+    color: #ffdcdc;
+    opacity: 0;
+    animation: fadeUp 1s ease-out 0.8s forwards;
+}
+
+/* GET STARTED BUTTON - GLASSMORTPHISM UPDATE */
+.get-started-btn {
+    margin-top: 3rem;
+    padding: 1rem 2.5rem;
+    font-size: 1.1rem;
+    font-weight: 600;
+    
+    /* Glass Effect */
+    background: rgba(255, 255, 255, 0.1); /* Transparent white */
+    color: #ffffff;
+    border: 1px solid rgba(255, 255, 255, 0.2); /* Thin light border */
+    border-radius: 50px;
+    
+    /* Blur and Shadow */
+    backdrop-filter: blur(10px); 
+    -webkit-backdrop-filter: blur(10px);
+    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+    
+    cursor: pointer;
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    will-change: transform, background;
+}
+
+.get-started-btn:hover {
+    background: rgba(255, 255, 255, 0.25); /* Brighten on hover */
+    border-color: #ff8c42; /* Use your signature orange for the border */
+    transform: translateY(-5px);
+    box-shadow: 0 12px 40px 0 rgba(255, 140, 66, 0.2);
+    color: #fff;
+}
+
+/* =========================================
+   3. WORLD FOODS SECTION
+   ========================================= */
+.world-foods-section {
+    padding: 8rem 5%;
+    background: #120404;
+    text-align: center;
+}
+
+.section-title {
+    font-size: clamp(2rem, 5vw, 3rem);
+    font-weight: 800;
+    margin-bottom: 0.5rem;
+    letter-spacing: -1px;
+}
+
+.section-subtitle {
+    color: #a0a0a0;
+    font-size: 1.1rem;
+    margin-bottom: 4rem;
+}
+
+.foods-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 2rem;
+    max-width: 1300px;
+    margin: 0 auto;
+}
+
+.food-card {
+    background: #1c1515;
+    border-radius: 24px;
+    overflow: hidden;
+    cursor: pointer;
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    transition: all 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
+    opacity: 0; 
+    transform: translateY(30px);
+}
+
+.food-card:hover {
+    transform: translateY(-12px);
+    box-shadow: 0 20px 40px rgba(0,0,0,0.7);
+    border-color: rgba(255, 140, 66, 0.3);
+}
+
+.card-image-container {
+    position: relative;
+    height: 240px;
+}
+
+.card-image-container img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.6s ease;
+}
+
+.food-card:hover img {
+    transform: scale(1.1);
+}
+
+.country-badge {
+    position: absolute;
+    top: 1.25rem;
+    right: 1.25rem;
+    background: rgba(0, 0, 0, 0.5);
+    backdrop-filter: blur(10px);
+    padding: 0.4rem 0.8rem;
+    border-radius: 10px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.card-info {
+    padding: 1.5rem;
+    text-align: left;
+}
+
+.card-info h4 {
+    font-size: 1.25rem;
+    font-weight: 700;
+    margin-bottom: 0.25rem;
+}
+
+.card-info p {
+    color: #ff8c42;
+    font-weight: 500;
+    font-size: 0.9rem;
+}
+
+/* =========================================
+   4. PREMIUM RECIPE MODAL
+   ========================================= */
+.recipe-modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.9);
+    backdrop-filter: blur(15px);
+    justify-content: center;
+    align-items: center;
+    z-index: 2000;
+    padding: 1rem;
+}
+
+.recipe-content-premium {
+    background: #1a1515;
+    width: 100%;
+    max-width: 850px;
+    max-height: 85vh;
+    border-radius: 32px;
+    overflow-y: auto;
+    position: relative;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.close-btn {
+    position: absolute;
+    top: 1.5rem;
+    right: 1.5rem;
+    width: 45px;
+    height: 45px;
+    background: rgba(0,0,0,0.5);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2rem;
+    cursor: pointer;
+    z-index: 10;
+    transition: 0.3s;
+}
+
+.close-btn:hover {
+    background: #ff8c42;
+}
+
+.modal-header-img {
+    height: 380px;
+    background-size: cover;
+    background-position: center;
+    position: relative;
+}
+
+.header-overlay {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    padding: 3rem 2.5rem;
+    background: linear-gradient(to top, #1a1515 0%, transparent 100%);
+}
+
+.country-badge-lg {
+    display: inline-block;
+    background: #ff8c42;
+    padding: 0.3rem 1rem;
+    border-radius: 8px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    margin-bottom: 1rem;
+}
+
+.modal-body-content {
+    padding: 0 2.5rem 3rem;
+}
+
+.recipe-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2rem;
+    margin-bottom: 2rem;
+    padding-bottom: 1.5rem;
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+}
+
+.recipe-meta span {
+    font-size: 0.95rem;
+    color: #ccc;
+}
+
+.recipe-meta b { color: #ff8c42; }
+
+.ingredients-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 1rem;
+    list-style: none;
+    margin-bottom: 3rem;
+}
+
+.ingredients-grid li {
+    background: rgba(255,255,255,0.03);
+    padding: 0.8rem 1.2rem;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+}
+
+.ingredients-grid li::before {
+    content: "●";
+    color: #ff8c42;
+    margin-right: 15px;
+    font-size: 0.7rem;
+}
+
+#recipeText {
+    white-space: pre-wrap; /* Crucial: This makes the \n line breaks work */
+    color: #ddd;
+    font-size: 1.1rem;
+    line-height: 1.8;
+}
+
+/* =========================================
+   5. FEATURES SECTION
+   ========================================= */
+.features-section {
+    min-height: 100vh;
+    background-image: linear-gradient(rgba(18, 4, 4, 0.8), rgba(18, 4, 4, 0.8)), 
+                      url("https://images.unsplash.com/photo-1546069901-ba9599a7e63c");
+    background-size: cover;
+    background-position: center;
+    background-attachment: fixed; /* Parallax effect */
+    position: relative;
+}
+
+.features-overlay {
+    padding: 6rem 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+/* Updated Heading Placement */
+.features-overlay .section-title {
+    text-align: center;
+    width: 100%;
+    margin-bottom: 5rem;
+}
+
+.features-container {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 2rem;
+    width: 90%;
+    max-width: 1200px;
+}
+
+.feature-card {
+    background: rgba(255, 255, 255, 0.05);
+    backdrop-filter: blur(12px);
+    padding: 3rem 2rem;
+    border-radius: 30px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    transition: all 0.4s ease;
+    opacity: 0;
+    transform: translateY(40px);
+}
+
+.feature-card:hover {
+    transform: scale(1.05);
+    background: rgba(255, 255, 255, 0.08);
+    border-color: #ff8c42;
+}
+
+.feature-card h4 {
+    color: #ff8c42;
+    font-size: 1.5rem;
+    margin-bottom: 1rem;
+}
+
+/* =========================================
+   6. ANIMATIONS
+   ========================================= */
+@keyframes logoZoom {
+    from { transform: scale(0.8); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+}
+
+@keyframes fadeUp {
+    from { transform: translateY(30px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+}
+
+/* Scrollbar Styling */
+::-webkit-scrollbar {
+    width: 10px;
+}
+::-webkit-scrollbar-track {
+    background: #120404;
+}
+::-webkit-scrollbar-thumb {
+    background: #3b0a0a;
+    border-radius: 10px;
+}
+::-webkit-scrollbar-thumb:hover {
+    background: #7a0f1a;
+}
+
+/* Mobile Responsiveness */
+@media (max-width: 768px) {
+    .hero-image-center { width: 300px; }
+    .modal-header-img { height: 250px; }
+    .header-overlay { padding: 1.5rem; }
+    #recipeTitle { font-size: 1.8rem; }
+    .modal-body-content { padding: 1.5rem; }
+    .recipe-meta { gap: 1rem; }
+}
+
+/* Performance Optimization: Disable fixed background on mobile */
+@media (max-width: 1024px) {
+    .features-section {
+        background-attachment: scroll;
+    }
+}
+/* =========================================
+   7. AUTHENTICATION PAGES THEME (Updated)
+   ========================================= */
+:root {
+    --dark-brown-red: #3b0a0a;
+    --logo-orange: #ff8c42;
+    --pure-white: #ffffff;
+    --bg-dark: #3b0a0a; /* This matches your requested color */
+}
+
+/* Integrated Login & Registration Specific Styles */
+.auth-page {
+    /* ONLY CHANGE: Background updated to your dark brown #120404 */
+    background-color: var(--bg-dark); 
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* All other sizes and properties remain exactly as you provided */
+.auth-card {
+    background: var(--pure-white);
+    border-radius: 40px; 
+    padding: 50px 40px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+    position: relative;
+    z-index: 10;
+    color: var(--bg-dark);
+}
+/* Brand Section */
+.brand-container {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 20px;
+}
+
+.logo-circle {
+    width: 60px;
+    height: 60px;
+    background: var(--pure-white);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-right: 15px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    overflow: hidden;
+    border: 1px solid #eee;
+}
+
+.logo-circle img {
+    width: 80%;
+}
+
+.brand-name {
+    color: var(--logo-orange);
+    font-weight: 800;
+    font-size: 2.2rem;
+    margin: 0;
+}
+
+.auth-subtitle {
+    color: var(--dark-brown-red);
+    font-weight: 700;
+    margin-bottom: 25px;
+    border-left: 5px solid var(--dark-brown-red);
+    padding-left: 10px;
+}
+
+/* Image Collage */
+.collage-container {
+    position: relative;
+    height: 500px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.img-main {
+    width: 320px;
+    height: 400px;
+    object-fit: cover;
+    border-radius: 25px;
+    box-shadow: 0 15px 35px rgba(0,0,0,0.3);
+}
+
+.img-float {
+    position: absolute;
+    border: 6px solid white;
+    border-radius: 15px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+    object-fit: cover;
+}
+
+.top-left { width: 180px; height: 130px; top: 50px; left: -20px; transform: rotate(-5deg); }
+.top-right { width: 140px; height: 140px; top: 20px; right: 40px; transform: rotate(10deg); }
+.bottom-center { width: 180px; height: 130px; bottom: 20px; left: 50%; transform: translateX(-50%) rotate(3deg); }
+
+/* Form Controls */
+.input-group { margin-bottom: 20px; }
+
+.input-group-text {
+    background: #f8f9fa;
+    color: var(--dark-brown-red);
+    border-radius: 12px 0 0 12px;
+    border-right: none;
+}
+
+.form-control {
+    border-radius: 0 12px 12px 0;
+    padding: 12px;
+    border-left: none;
+}
+
+.btn-auth {
+    background-color: var(--dark-brown-red);
+    border: none;
+    border-radius: 12px;
+    padding: 12px;
+    font-weight: bold;
+    color: white;
+    transition: 0.3s;
+}
+
+.btn-auth:hover {
+    background-color: #5a1515;
+    transform: translateY(-2px);
+}
+
+.switch-link {
+    color: var(--dark-brown-red);
+    text-decoration: none;
+    font-weight: bold;
+}
+
+@media (max-width: 768px) {
+    .collage-container { display: none; }
+    .auth-card { padding: 30px 20px; }
+}

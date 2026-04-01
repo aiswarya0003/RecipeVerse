@@ -1,0 +1,337 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RecipeVerse | Create My Recipe</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --dark-bg: #120404;
+            --orange: #ff8c42;
+            --input-bg: rgba(255,255,255,0.05);
+            --text-gray: #a6a6a6;
+            --servings-icon: #00d4ff; 
+            --time-icon: #2ecc71;
+            --discard-red: #ff4b2b;
+        }
+
+        body {
+            background: linear-gradient(rgba(0,0,0,0.85), rgba(0,0,0,0.85)), url('https://images.unsplash.com/photo-1543353071-873f17a7a088?q=80&w=2070');
+            background-size: cover;
+            background-attachment: fixed;
+            color: white;
+            font-family: 'Poppins', sans-serif;
+            min-height: 100vh;
+        }
+
+        .navbar {
+            background: rgba(18, 4, 4, 0.75);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 10px 50px;
+            position: sticky; top: 0; z-index: 1000;
+        }
+
+        .logo-container {
+            width: 45px; height: 45px;
+            background-color: white; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            overflow: hidden; border: 2px solid var(--orange); margin-right: 12px;
+        }
+
+        .editor-container {
+            max-width: 1000px; margin: 40px auto;
+            background: rgba(20, 10, 10, 0.9); backdrop-filter: blur(15px);
+            border-radius: 25px; padding: 40px; border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .recipe-main-title { font-size: 2.5rem; font-weight: 800; color: white; margin-bottom: 20px; }
+        
+        /* Action Group Styling */
+        .btn-action-group .btn { border-radius: 50px; padding: 8px 22px; font-weight: 700; font-size: 0.85rem; transition: 0.3s; border: none; }
+        
+        .btn-discard { background: rgba(255, 75, 43, 0.1); color: var(--discard-red); border: 1px solid var(--discard-red) !important; }
+        .btn-discard:hover { background: var(--discard-red); color: white; }
+        
+        .btn-make-public { background: #2f26b0; color: white; }
+        .btn-make-public:hover { background: #3f35d1; transform: translateY(-2px); }
+        
+        .btn-save-private { background: var(--orange); color: #000; }
+        .btn-save-private:hover { background: #ffa66e; transform: translateY(-2px); }
+
+        .upload-placeholder {
+            width: 100%; height: 220px; border: 2px dashed #444;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            cursor: pointer; border-radius: 15px; position: relative; overflow: hidden;
+        }
+        #previewImg { width: 100%; height: 100%; object-fit: cover; position: absolute; top: 0; left: 0; }
+
+        .custom-input {
+            background: var(--input-bg); border: 1px solid #444;
+            color: white; border-radius: 10px; padding: 12px; width: 100%; transition: 0.3s;
+        }
+        .custom-input:focus { background: rgba(255,255,255,0.1); border-color: var(--orange); outline: none; }
+
+        .item-row { position: relative; display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+        .step-num { width: 35px; height: 35px; border: 1px solid var(--orange); border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+        .add-btn { background: none; border: none; color: var(--orange); font-weight: 600; font-size: 0.9rem; padding: 0; margin-top: 5px; }
+        
+        .upload-video-box {
+            width: 100%; min-height: 150px; border: 2px dashed #555;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            border-radius: 15px; color: var(--text-gray); cursor: pointer; position: relative; overflow: hidden;
+        }
+
+        .icon-servings { color: var(--servings-icon) !important; }
+        .icon-time { color: var(--time-icon) !important; }
+        .pointer { cursor: pointer; }
+
+        /* Dropdown Icon Styling */
+        .three-dot-btn { color: var(--text-gray); background: none; border: none; padding: 5px; transition: 0.3s; }
+        .three-dot-btn:hover { color: white; }
+    </style>
+</head>
+<body>
+
+<nav class="navbar d-flex justify-content-between align-items-center">
+    <div class="d-flex align-items-center">
+        <div class="logo-container">
+            <img src="{% static 'images/hero.png' %}" alt="Logo" style="width:100%; height:100%; object-fit: cover;">
+        </div>
+        <span class="text-white fw-bold fs-4">Recipe<span style="color:var(--orange)">Verse</span></span>
+    </div>
+    
+    <div class="btn-action-group d-flex align-items-center gap-2">
+        <a href="{% url 'cookbook' %}" class="btn btn-discard" onclick="return confirm('Are you sure? All unsaved changes will be lost.')">
+            <i class="fas fa-times-circle me-1"></i> Discard
+        </a>
+
+        <button type="button" class="btn btn-make-public" onclick="saveAndPublic()">
+            <i class="fas fa-globe me-1"></i> Make Public
+        </button>
+        
+        <button type="button" class="btn btn-save-private" onclick="document.getElementById('recipeForm').submit()">
+            <i class="fas fa-save me-1"></i> Save Private
+        </button>
+    </div>
+</nav>
+
+<div class="container">
+    <div class="editor-container shadow-lg">
+        <h1 class="recipe-main-title">{% if is_edit %}Edit My Recipe{% else %}Create My Recipe{% endif %}</h1>
+        
+        <form id="recipeForm" action="{% url 'add_private_recipe' %}" method="POST" enctype="multipart/form-data">
+            {% csrf_token %}
+            {% if is_edit %}<input type="hidden" name="recipe_id" id="recipe_id_field" value="{{ recipe.id }}">{% endif %}
+            <input type="hidden" name="go_public" id="go_public" value="false">
+
+            <div class="row g-4">
+                <div class="col-md-4">
+                    <div class="upload-placeholder" onclick="document.getElementById('imgInput').click()">
+                        <img id="previewImg" src="{% if recipe.image %}{{ recipe.image.url }}{% endif %}" style="{% if recipe.image %}display:block;{% else %}display:none;{% endif %}">
+                        <div id="uploadImgText" style="{% if recipe.image %}display:none;{% else %}display:block;{% endif %}" class="text-center">
+                            <i class="fas fa-cloud-upload-alt fa-2x mb-2" style="color: var(--orange);"></i>
+                            <p class="mb-0 small">Upload Recipe Image</p>
+                        </div>
+                        <input type="file" id="imgInput" name="image" accept="image/*" hidden onchange="previewImage(this)">
+                    </div>
+
+                    <div class="mt-4">
+                        <label class="small fw-bold text-uppercase mb-2 d-block" style="color: var(--orange);">Servings</label>
+                        <div class="d-flex align-items-center">
+                            <i class="fas fa-users me-3 icon-servings fa-lg"></i>
+                            <input type="number" name="servings" class="custom-input" value="{{ recipe.servings|default:1 }}">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-8">
+                    <div class="mb-4">
+                        <label class="small fw-bold text-uppercase mb-2 d-block" style="color: var(--orange);">Recipe Title</label>
+                        <input type="text" name="title" class="custom-input" value="{{ recipe.title|default:'' }}" required placeholder="Name your dish...">
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="small fw-bold text-uppercase mb-2 d-block" style="color: var(--orange);">About this dish</label>
+                        <textarea name="about" class="custom-input" rows="5" placeholder="Tell the story of your recipe...">{{ recipe.about|default:'' }}</textarea>
+                    </div>
+                </div>
+            </div>
+
+            <hr class="my-5" style="border-color: rgba(255,255,255,0.1);">
+
+            <div class="row">
+                <div class="col-md-5">
+                    <h5 class="fw-bold mb-4"><i class="fas fa-blender me-2 text-warning"></i> Ingredients</h5>
+                    <div id="ingredientList">
+                        {% if is_edit and ingredients_list %}
+                            {% for ing in ingredients_list %}
+                            <div class="item-row">
+                                <input type="text" name="ingredients" class="custom-input" value="{{ ing }}">
+                                <div class="dropdown">
+                                    <button class="three-dot-btn" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                        <i class="fas fa-ellipsis-v"></i>
+                                    </button>
+                                    <ul class="dropdown-menu dropdown-menu-dark dropdown-menu-end">
+                                        <li><a class="dropdown-item text-danger small" href="#" onclick="removeRow(this)">Delete Ingredient</a></li>
+                                    </ul>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        {% else %}
+                        <div class="item-row">
+                            <input type="text" name="ingredients" class="custom-input" placeholder="e.g. 250g Chicken">
+                            <div class="dropdown">
+                                <button class="three-dot-btn" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                    <i class="fas fa-ellipsis-v"></i>
+                                </button>
+                                <ul class="dropdown-menu dropdown-menu-dark dropdown-menu-end">
+                                    <li><a class="dropdown-item text-danger small" href="#" onclick="removeRow(this)">Delete Ingredient</a></li>
+                                </ul>
+                            </div>
+                        </div>
+                        {% endif %}
+                    </div>
+                    <button type="button" class="add-btn" onclick="addIngredient()">+ Add Ingredient</button>
+                </div>
+
+                <div class="col-md-7">
+                    <div class="mb-4 p-3 rounded" style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.1);">
+                        <label class="small fw-bold text-uppercase mb-2 d-block" style="color: var(--orange);">Cooking Time (Mins)</label>
+                        <div class="d-flex align-items-center">
+                            <i class="fas fa-clock me-3 icon-time fa-lg"></i>
+                            <input type="text" name="cook_time" class="custom-input" value="{{ recipe.cook_time|default:'' }}" style="width: 120px;" placeholder="e.g. 45">
+                        </div>
+                    </div>
+
+                    <h5 class="fw-bold mb-4"><i class="fas fa-list-ol me-2 text-warning"></i> Preparation Steps</h5>
+                    <div id="stepList">
+                        {% if is_edit and instructions_list %}
+                            {% for step in instructions_list %}
+                            <div class="item-row align-items-start mb-4">
+                                <span class="step-num">{{ forloop.counter }}</span>
+                                <textarea name="instructions" class="custom-input" rows="2">{{ step }}</textarea>
+                                <div class="dropdown mt-2">
+                                    <button class="three-dot-btn" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                        <i class="fas fa-ellipsis-v"></i>
+                                    </button>
+                                    <ul class="dropdown-menu dropdown-menu-dark dropdown-menu-end">
+                                        <li><a class="dropdown-item text-danger small" href="#" onclick="removeRow(this); reorderSteps();">Delete Step</a></li>
+                                    </ul>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        {% else %}
+                        <div class="item-row align-items-start mb-4">
+                            <span class="step-num">1</span>
+                            <textarea name="instructions" class="custom-input" rows="2" placeholder="Describe this step..."></textarea>
+                            <div class="dropdown mt-2">
+                                <button class="three-dot-btn" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                    <i class="fas fa-ellipsis-v"></i>
+                                </button>
+                                <ul class="dropdown-menu dropdown-menu-dark dropdown-menu-end">
+                                    <li><a class="dropdown-item text-danger small" href="#" onclick="removeRow(this); reorderSteps();">Delete Step</a></li>
+                                </ul>
+                            </div>
+                        </div>
+                        {% endif %}
+                    </div>
+                    <button type="button" class="add-btn" onclick="addStep()">+ Add Next Step</button>
+                </div>
+            </div>
+            
+            <div class="upload-video-box mt-5" onclick="document.getElementById('videoInput').click()">
+                <video id="previewVideo" controls style="{% if recipe.video %}display:block;{% else %}display:none;{% endif %}; width:100%;">
+                    <source src="{% if recipe.video %}{{ recipe.video.url }}{% endif %}" type="video/mp4">
+                </video>
+                <div id="uploadVidText" style="{% if recipe.video %}display:none;{% else %}display:block;{% endif %}" class="text-center">
+                    <i class="fas fa-video fa-2x mb-2 text-warning"></i>
+                    <p class="mb-0 small">Upload Cooking Video Tutorial</p>
+                </div>
+                <input type="file" id="videoInput" name="video" accept="video/*" hidden onchange="previewVideoFile(this)">
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    function saveAndPublic() {
+        // Sets the hidden field to true so the view knows to create a public post
+        document.getElementById('go_public').value = "true";
+        // Submits the form
+        document.getElementById('recipeForm').submit();
+    }
+
+    function previewImage(input) {
+        if (input.files && input.files[0]) {
+            var reader = new FileReader();
+            reader.onload = function(e) {
+                const preview = document.getElementById('previewImg');
+                preview.src = e.target.result;
+                preview.style.display = 'block';
+                document.getElementById('uploadImgText').style.display = 'none';
+            }
+            reader.readAsDataURL(input.files[0]);
+        }
+    }
+
+    function previewVideoFile(input) {
+        if (input.files && input.files[0]) {
+            const video = document.getElementById('previewVideo');
+            video.src = URL.createObjectURL(input.files[0]);
+            video.style.display = 'block';
+            document.getElementById('uploadVidText').style.display = 'none';
+            video.load();
+        }
+    }
+
+    function addIngredient() {
+        const div = document.createElement('div');
+        div.className = 'item-row';
+        div.innerHTML = `
+            <input type="text" name="ingredients" class="custom-input" placeholder="Add ingredient">
+            <div class="dropdown">
+                <button class="three-dot-btn" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                    <i class="fas fa-ellipsis-v"></i>
+                </button>
+                <ul class="dropdown-menu dropdown-menu-dark dropdown-menu-end">
+                    <li><a class="dropdown-item text-danger small" href="#" onclick="removeRow(this)">Delete Ingredient</a></li>
+                </ul>
+            </div>`;
+        document.getElementById('ingredientList').appendChild(div);
+    }
+
+    function addStep() {
+        const list = document.getElementById('stepList');
+        const count = list.querySelectorAll('.item-row').length + 1;
+        const div = document.createElement('div');
+        div.className = 'item-row align-items-start mb-4';
+        div.innerHTML = `
+            <span class="step-num">${count}</span>
+            <textarea name="instructions" class="custom-input" rows="2"></textarea>
+            <div class="dropdown mt-2">
+                <button class="three-dot-btn" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                    <i class="fas fa-ellipsis-v"></i>
+                </button>
+                <ul class="dropdown-menu dropdown-menu-dark dropdown-menu-end">
+                    <li><a class="dropdown-item text-danger small" href="#" onclick="removeRow(this); reorderSteps();">Delete Step</a></li>
+                </ul>
+            </div>`;
+        list.appendChild(div);
+    }
+
+    function removeRow(btn) { 
+        btn.closest('.item-row').remove(); 
+    }
+
+    function reorderSteps() {
+        const steps = document.querySelectorAll('.step-num');
+        steps.forEach((s, index) => { s.innerText = index + 1; });
+    }
+</script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

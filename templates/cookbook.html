@@ -1,0 +1,231 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RecipeVerse | My Private Cookbook</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --bg-dark: #120404;
+            --logo-orange: #ff8c42;
+            --book-page: #fffdf5; 
+            --servings-icon: #00d4ff; 
+            --time-icon: #2ecc71;
+        }
+        body { background-color: #f8f9fa; font-family: 'Inter', sans-serif; color: #333; }
+        .navbar { background: var(--bg-dark); padding: 10px 50px; }
+        .logo-container { width: 45px; height: 45px; background: white; border-radius: 50%; border: 2px solid var(--logo-orange); overflow: hidden; }
+        
+        .header-section { 
+            background: linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.5)), url('https://images.unsplash.com/photo-1495521821757-a1efb6729352?q=80&w=1926');
+            height: 200px; background-size: cover; background-position: center;
+            display: flex; align-items: center; justify-content: center; color: white;
+            border-radius: 0 0 30px 30px; margin-bottom: 40px;
+        }
+
+        .recipe-card {
+            border: none; border-radius: 20px; background: white; transition: 0.3s; 
+            height: 100%; display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        }
+        .recipe-card:hover { transform: translateY(-10px); box-shadow: 0 15px 30px rgba(0,0,0,0.1); }
+        .recipe-img-top { width: 100%; height: 200px; object-fit: cover; }
+
+        .card-content { padding: 20px; flex-grow: 1; }
+        .card-footer-btn { padding: 15px 20px; border-top: 1px solid #f0f0f0; display: flex; justify-content: space-between; align-items: center; }
+
+        .modal-content { border-radius: 25px; border: none; background-color: var(--book-page); }
+        .modal-header { border-bottom: 1px solid rgba(0,0,0,0.05); padding: 25px; }
+        
+        .recipe-full-img { width: 100%; border-radius: 15px; box-shadow: 0 5px 15px rgba(0,0,0,0.1); }
+        .recipe-full-video { width: 100%; border-radius: 15px; margin-top: 15px; background: #000; box-shadow: 0 10px 20px rgba(0,0,0,0.2); }
+        
+        .book-section-title { color: var(--logo-orange); border-bottom: 2px solid var(--logo-orange); display: inline-block; margin-bottom: 15px; font-weight: bold; }
+        .steps-container { background: white; padding: 20px; border-radius: 15px; border: 1px solid #eee; white-space: pre-line; line-height: 1.6; }
+        .ing-list { list-style: none; padding-left: 0; }
+        .ing-list li { padding: 8px 0; border-bottom: 1px dashed #ddd; display: flex; align-items: center; }
+        
+        /* Message Modal Styles */
+        .alert-modal-header { background: var(--logo-orange); color: white; border-radius: 25px 25px 0 0; }
+
+        .icon-servings { color: var(--servings-icon); }
+        .icon-time { color: var(--time-icon); }
+    </style>
+</head>
+<body>
+
+    <div class="modal fade" id="statusModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content" style="border-radius: 25px;">
+                <div class="modal-header alert-modal-header py-3">
+                    <h5 class="modal-title fw-bold"><i class="fas fa-bell me-2"></i>RecipeVerse Update</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body text-center p-4">
+                    <div id="statusMessage" class="fs-5 mb-4"></div>
+                    <button type="button" class="btn btn-warning rounded-pill px-5 fw-bold" data-bs-dismiss="modal">Got it!</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <nav class="navbar d-flex justify-content-between align-items-center">
+        <div class="d-flex align-items-center">
+            <div class="logo-container me-2">
+                <img src="{% static 'images/hero.png' %}" style="width:100%; height:100%; object-fit: cover;">
+            </div>
+            <span class="text-white fw-bold fs-4">Recipe<span style="color:var(--logo-orange)">Verse</span></span>
+            <a href="{% url 'recipe_search' %}" class="ms-4 text-white text-decoration-none small"><i class="fas fa-home me-1"></i> Home</a>
+            <a href="{% url 'cook_world' %}" class="ms-4 text-white text-decoration-none small"><i class="fas fa-globe me-1"></i> CookWorld</a>
+            <a href="{% url 'ai_generator' %}" class="ms-4 text-warning text-decoration-none small"><i class="fas fa-magic me-1"></i> AI Generator</a>
+        </div>
+        <form action="{% url 'logout' %}" method="post">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-sm btn-outline-warning rounded-pill px-4 fw-bold">Logout</button>
+        </form>
+    </nav>
+
+    <div class="header-section shadow">
+        <h1 class="fw-bold display-4">My Kitchen Book 📖</h1>
+    </div>
+
+    <div class="container pb-5">
+        <div class="d-flex justify-content-between align-items-center mb-5">
+            <div>
+                <h2 class="fw-bold m-0">Saved Creations</h2>
+                <p class="text-muted small">Your private culinary journal.</p>
+            </div>
+            <a href="{% url 'create_recipe' %}" class="btn btn-warning fw-bold rounded-pill px-4 shadow-sm">
+                <i class="fas fa-plus me-2"></i>New Entry
+            </a>
+        </div>
+
+        <div class="row g-4">
+            {% for recipe in private_recipes %}
+            <div class="col-md-4">
+                <div class="recipe-card">
+                    {% if recipe.image %}
+                        <img src="{{ recipe.image.url }}" class="recipe-img-top" alt="{{ recipe.title }}">
+                    {% else %}
+                        <div class="recipe-img-top bg-light d-flex align-items-center justify-content-center">
+                            <i class="fas fa-image text-muted fa-3x"></i>
+                        </div>
+                    {% endif %}
+
+                    <div class="card-content">
+                        <h5 class="fw-bold mb-1">{{ recipe.title }}</h5>
+                        <p class="text-muted small mb-0">
+                            <i class="fas fa-clock me-1 icon-time"></i>{{ recipe.cook_time }} mins | 
+                            <i class="fas fa-users me-1 icon-servings"></i>Serves {{ recipe.servings }}
+                        </p>
+                    </div>
+                    
+                    <div class="card-footer-btn">
+                        <a href="{% url 'delete_recipe' recipe.id %}" class="btn btn-sm text-danger" onclick="return confirm('Delete this recipe?')">
+                            <i class="fas fa-trash"></i>
+                        </a>
+                        
+                        <a href="{% url 'share_recipe' recipe.id %}" class="btn btn-sm btn-outline-primary rounded-pill px-2 fw-bold" style="font-size: 0.75rem;">
+                             <i class="fas fa-share-alt"></i> Share
+                        </a>
+
+                        <button type="button" class="btn btn-sm btn-warning rounded-pill px-3 fw-bold" data-bs-toggle="modal" data-bs-target="#recipeModal{{ recipe.id }}">
+                            View
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="modal fade" id="recipeModal{{ recipe.id }}" tabindex="-1" aria-hidden="true">
+                <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+                    <div class="modal-content shadow-lg">
+                        <div class="modal-header bg-white">
+                            <div>
+                                <h3 class="modal-title fw-bold">{{ recipe.title }}</h3>
+                                <span class="badge bg-warning text-dark px-3 py-2 rounded-pill">
+                                    <i class="fas fa-history me-1"></i> {{ recipe.cook_time }} Min
+                                </span>
+                            </div>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                        </div>
+                        <div class="modal-body p-4">
+                            <div class="row">
+                                <div class="col-lg-6 border-end text-center">
+                                    <h5 class="book-section-title">Visual Gallery</h5>
+                                    {% if recipe.image %}
+                                        <img src="{{ recipe.image.url }}" class="recipe-full-img mb-3" alt="Full Details">
+                                    {% endif %}
+                                    
+                                    {% if recipe.video %}
+                                        <div class="mt-4">
+                                            <h6 class="fw-bold text-dark"><i class="fas fa-video me-2 text-danger"></i>Tutorial</h6>
+                                            <video controls class="recipe-full-video" style="width:100%">
+                                                <source src="{{ recipe.video.url }}" type="video/mp4">
+                                            </video>
+                                        </div>
+                                    {% endif %}
+                                </div>
+
+                                <div class="col-lg-6 ps-lg-4">
+                                    <div class="mb-4">
+                                        <h5 class="book-section-title">Ingredients</h5>
+                                        <ul class="ing-list">
+                                            {% for item in recipe.ingredients.split %}
+                                                {% if item %}
+                                                <li><i class="fas fa-check text-success me-3"></i>{{ item|cut:"," }}</li>
+                                                {% endif %}
+                                            {% endfor %}
+                                        </ul>
+                                    </div>
+
+                                    <h5 class="book-section-title">Instructions</h5>
+                                    <div class="steps-container">
+                                        {{ recipe.instructions|linebreaks }}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="modal-footer bg-white">
+                            <a href="{% url 'edit_recipe' recipe.id %}" class="btn btn-dark rounded-pill px-4">
+                                <i class="fas fa-edit me-2"></i>Edit Recipe
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="col-12 text-center py-5">
+                <img src="https://cdn-icons-png.flaticon.com/512/4076/4076549.png" style="width:100px; opacity: 0.3;">
+                <p class="text-muted mt-3">Your cookbook is empty. Start your journey!</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    
+    {% if messages %}
+    <div id="django-messages" style="display: none;">
+        {% for message in messages %}
+            <div class="toast-message">{{ message|safe }}</div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            var messagesContainer = document.getElementById('django-messages');
+            if (messagesContainer) {
+                var toastMessages = messagesContainer.getElementsByClassName('toast-message');
+                for (var i = 0; i < toastMessages.length; i++) {
+                    document.getElementById('statusMessage').innerHTML = toastMessages[i].innerHTML;
+                    var myModal = new bootstrap.Modal(document.getElementById('statusModal'));
+                    myModal.show();
+                }
+            }
+        });
+    </script>
+</body>
+</html>
